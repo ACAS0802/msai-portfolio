@@ -9,7 +9,7 @@
 - **Rama de trabajo:** `student/santiago-morales-pava`
 - **Carpeta de estudiante:** `students/santiago-morales-pava`
 - **Página prevista:** https://rodolfocapdevilla-au.github.io/msai-portfolio/students/santiago-morales-pava/
-- **Pull request existente:** https://github.com/rodolfocapdevilla-au/msai-portfolio/pull/129
+- **PR #129:** fusionada (confirmado con `gh pr view` el 28 de noviembre de 2026).
 - El repositorio local está en `Downloads/My-page/msai-portfolio`. La rama de trabajo actual es `student/santiago-morales-pava`.
 - Paso 2 completado: `main` avanzó de `6523ca9` a `6e8e6f0` y se envió a `origin/main`.
 - Paso 3 completado: la rama de estudiante se actualizó desde `main`; no se creó ninguna rama nueva.
@@ -17,14 +17,14 @@
 ## Lo que ya está hecho
 
 - Se creó el fork, la copia local, la rama y la carpeta del estudiante.
-- La página incluye nombre, resumen profesional, fotografía, cuatro enlaces, cuatro tarjetas de proyecto y las secciones Educación y Experiencia.
+- La página incluye nombre, resumen profesional, fotografía, cuatro enlaces, cuatro tarjetas de proyecto y las secciones Educación y Experiencia. El encabezado de la sección dice **Projects**, porque incluye proyectos terminados y en curso.
 - `resume.pdf` existe en la carpeta del estudiante, la página enlaza a ese archivo y el archivo actual pesa 1,484,261 bytes.
 - Para proteger el teléfono personal del CV, se reemplazó por una copia PDF renderizada sin la línea de teléfono/ubicación. Se conserva el email y LinkedIn. Esta versión es visual (el texto no se puede seleccionar/copiar).
 - La Educación comienza con **MS in Artificial Intelligence** en Atlantis University.
 - Se subieron dos commits propios:
   - `0531a1d` — `Add Santiago Morales Pava page`
   - `cbbff6c` — `Add project images, descriptions, education and experience`
-- Ya existe la PR #129. Cualquier actualización debe enviarse a la misma rama para actualizar esa PR; no crear otra.
+- La PR #129 está fusionada. No se debe asumir que puede reabrirse; el usuario indicó que no se cree una segunda PR.
 
 ## Tarjetas actuales
 
@@ -35,10 +35,11 @@
 
 ## Pendiente
 
-1. Revisar la PR #129 para obtener las notas reales y responderlas en la misma rama. Las capturas de las diapositivas incluyen ejemplos, que no deben confundirse con comentarios reales de la PR.
+1. La PR #129 fue fusionada. Las tarjetas nuevas están guardadas localmente en la rama de estudiante; no se han enviado ni se ha abierto otra PR.
 2. Revisar todos los enlaces, incluido LinkedIn (la comprobación automatizada fue bloqueada, no indicó enlace roto).
 3. Confirmar en ventana privada y en teléfono que la página carga para cualquiera y que el enlace del CV descarga el archivo actual.
-4. Guardar y enviar los cambios a `student/santiago-morales-pava` para actualizar la PR #129. No abrir otra PR y no hacer merge.
+4. Revisar la página publicada y los botones desde un navegador. El acceso de navegación automatizada no pudo cargar la URL; el usuario confirmó que LinkedIn, GitHub y el CV funcionan y que University Repository lleva al trabajo de grado.
+5. Seguir con los pasos del trabajo en la misma rama local. No abrir otra PR ni hacer merge sin indicación del usuario.
 5. Preparar el `REPORT.md` final de una página con el texto actual de las tarjetas, comentarios reales y respuestas, y todos los commits.
 
 **Nota sobre revisión:** el reporte disponible confirma que se abrió la PR #129, pero no contiene sus comentarios. Las notas reales todavía deben consultarse en GitHub.
