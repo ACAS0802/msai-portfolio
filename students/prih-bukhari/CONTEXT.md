@@ -1,0 +1,14 @@
+# My page: status
+- My computer: TO DO
+- My name: Prih Bukhari
+- My GitHub username: prihbukhari-crypto
+- My branch name: student/prih-bukhari
+- My folder name: students/prih-bukhari
+- My one line: I run a coffee house in Pembroke Pines and I'm learning to build the AI systems that will run the next one. I like work where the numbers have to match what actually happened on the floor.
+- My four links:
+  - LinkedIn: https://www.linkedin.com/in/prih-bukhari-ms-mba-865360275/
+  - GitHub: https://github.com/prihbukhari-crypto
+  - CV: resume.pdf (in this folder)
+  - Haraz Coffee House on Instagram: https://www.instagram.com/harazsouthflorida
+- Finished so far: page built (index.html, photo.jpg, resume.pdf, four project cards with images, Education and Experience). Fork, push and pull request pending GitHub sign-in.
+- Next step: fork rodolfocapdevilla-au/msai-portfolio, push branch student/prih-bukhari, open the pull request.
