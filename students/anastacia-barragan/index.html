@@ -10,6 +10,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/style.css">
+
+<!-- github.io marker: the page is marked when it is opened on github.io.
+     - Things shown only there carry class="only-on-github".
+     - Any contact form or chat box on this page must carry the attribute data-hide-on-github. -->
+<style>
+  .only-on-github { display: none; }
+  html.on-github .only-on-github { display: block; }
+  html.on-github [data-hide-on-github] { display: none !important; }
+  .write-me { margin: -8px 0 20px; }
+</style>
+<script>
+  if (/(^|\.)github\.io$/.test(location.hostname)) {
+    document.documentElement.classList.add('on-github');
+  }
+</script>
 </head>
 <body>
 
@@ -40,6 +55,8 @@
     <!-- ================= MAIN COLUMN ================= -->
     <main>
       <h1>Anastacia Barragan</h1>
+
+      <p class="write-me only-on-github"><a href="https://anastacia-barragan.anastacia-barragan.workers.dev">Write to me, or ask my assistant ›</a></p>
 
       <p class="quote">
         I ran teams in a spare-parts store in Venezuela and a bakery in Brickell; now I am learning how AI makes decisions under uncertainty.
