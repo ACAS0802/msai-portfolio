@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/style.css">
+<script>
+  // On github.io: show the link to my Cloudflare site, hide contact forms and chat boxes.
+  if (/(^|\.)github\.io$/.test(location.hostname)) document.documentElement.classList.add("on-github-io");
+</script>
 <style>
   /* Bacteria swimming in the background (styles for my page only) */
   /* Pause button sits bottom-left: the class Feedback button uses the bottom-right corner */
@@ -22,6 +26,14 @@
   #bact-bar button:hover{background:#EEF4FF}
   .rail-link{background:#fff}  /* keeps my link buttons easy to read when bacteria swim behind them */
   @media (max-width:600px){#bact-bar span{display:none}}
+  /* Only on github.io: the line under my name that points to my Cloudflare site */
+  .github-only{display:none}
+  .on-github-io .github-only{display:block}
+  .assistant-link{margin:-12px 0 24px;font-size:17px;font-weight:600}
+  /* Rule: contact forms and chat boxes never show on github.io (they live on my Cloudflare site) */
+  .on-github-io .contact-form,
+  .on-github-io .chat-box,
+  .on-github-io [data-hide-on-github]{display:none !important}
 </style>
 </head>
 <body>
@@ -56,6 +68,7 @@
     <main>
       <!-- EDIT 1 — and here -->
       <h1>Natalia Aristizabal</h1>
+      <p class="assistant-link github-only"><a href="https://natalia-aristizabal.natiaristi9.workers.dev/">Write to me, or ask my assistant ›</a></p>
 
       <!-- ===== EDIT 4 of 5 — one or two true sentences. Not a job title. ===== -->
       <p class="quote">
