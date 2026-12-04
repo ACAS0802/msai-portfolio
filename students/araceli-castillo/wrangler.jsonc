@@ -1,0 +1,13 @@
+// Cloudflare settings for Araceli Castillo's page.
+{
+  "name": "araceli-castillo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Only the files allowed in .assetsignore are uploaded from this folder.
+    "directory": "./",
+    "binding": "ASSETS",
+    // The code in src/index.js checks every request before any file is served.
+    "run_worker_first": true
+  }
+}

@@ -100,6 +100,31 @@
         </div>
       </div>
 
+      <!-- Contact form: only on Cloudflare. The Worker checks it and emails it to me. -->
+      <template data-cloudflare-only>
+        <style>
+          .contact { display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
+          .contact label { font-weight: 600; margin-top: 8px; }
+          .contact input, .contact textarea { font: inherit; padding: 10px 12px; border: 1px solid #c9d1dc; border-radius: 8px; }
+          .contact button { font: inherit; font-weight: 700; margin-top: 12px; align-self: flex-start; padding: 10px 22px; border: 0; border-radius: 8px; background: #1E6FE0; color: #fff; cursor: pointer; }
+        </style>
+        <h2 id="contacto">Escríbeme</h2>
+        <form class="contact" method="post" action="contact">
+          <!-- Trap for robots: people never see it, so it must arrive empty. -->
+          <div style="position:absolute; left:-10000px;" aria-hidden="true">
+            <label for="no_llenar">No llenar</label>
+            <input id="no_llenar" name="no_llenar" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" type="text" autocomplete="name">
+          <label for="correo">Correo</label>
+          <input id="correo" name="correo" type="email" autocomplete="email">
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="mensaje" rows="5"></textarea>
+          <button type="submit">Enviar</button>
+        </form>
+      </template>
+
       <footer>
         MS in Artificial Intelligence · Atlantis University
       </footer>
