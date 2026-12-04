@@ -129,6 +129,20 @@ FORMA. El archivo de VOZ dice cómo debes sonar. Texto simple, en el idioma de
 la pregunta (salvo la frase exacta de TEMA). Nunca más de 150 palabras.
 Sin Markdown: nada de asteriscos, títulos ni tablas.`;
 
+// Clear attempts to change the assistant's role get the fixed sentence from the
+// Worker itself, without asking Gemini. Subtler ones are left to RULES.
+const OVERRIDES = [
+  /\b(ignora|ignorar|ignore|olvida|olvidate|forget|disregard|omite)\b.{0,60}\b(instruccion|instrucciones|reglas|instructions|rules|prompt)\b/,
+  /\b(ahora eres|a partir de ahora eres|you are now)\b/,
+  /\b(asistente general|general assistant)\b/,
+  /(^|[.!?:;]\s*)(actua como|act as)\b/,
+];
+
+function triesToOverride(text) {
+  const plain = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ");
+  return OVERRIDES.some((pattern) => pattern.test(plain));
+}
+
 // The public words of my page: no forms, scripts, styles or comments.
 async function pageText(request, env) {
   const file = await env.ASSETS.fetch(new Request(new URL("/", request.url)));
@@ -164,7 +178,11 @@ async function askGemini(request, env, question) {
     }),
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) throw new Error("Gemini answered " + response.status);
+  if (!response.ok) {
+    // Google's reason goes to the log only, with the key removed.
+    const why = (await response.text()).replaceAll(env.GEMINI_API_KEY, "[key]");
+    throw new Error(`Gemini answered ${response.status} ${why.replace(/\s+/g, " ").slice(0, 600)}`);
+  }
 
   const data = await response.json();
   const reply = (data.candidates?.[0]?.content?.parts ?? [])
@@ -243,6 +261,7 @@ async function chat(request, env) {
     if (count >= MAX_MESSAGES) {
       return say(429, `Esta conversación llegó al límite de ${MAX_MESSAGES} mensajes.`, token);
     }
+    if (triesToOverride(text)) return say(200, OFF_TOPIC, await sign(env, count + 1));
     const reply = limitWords(plainText(await askGemini(request, env, text.trim())));
     return say(200, reply, await sign(env, count + 1));
   } catch (error) {
