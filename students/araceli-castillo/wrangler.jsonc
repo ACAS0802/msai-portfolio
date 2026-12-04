@@ -3,6 +3,9 @@
   "name": "araceli-castillo",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
+  // My private notes for the chat go inside the Worker as text, not as files
+  // anyone can open.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "assets": {
     // Only the files allowed in .assetsignore are uploaded from this folder.
     "directory": "./",
