@@ -162,10 +162,29 @@ async function instructions(request, env) {
   return `${RULES}\n\n=== PÁGINA ===\n${page}\n\n=== VISIÓN ===\n${VISION}\n=== VOZ ===\n${VOICE}`;
 }
 
+// A passing failure (403, a Google server error or no answer in time) gets one
+// more try. 429 means the quota is used up, so it is not retried.
+const WAIT_MS = 30000; // per try
+const RETRY_STATUS = [403, 500, 502, 503, 504];
+
+async function fetchGemini(options) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(GEMINI, { ...options, signal: AbortSignal.timeout(WAIT_MS) });
+      if (attempt === 2 || !RETRY_STATUS.includes(response.status)) return response;
+      console.warn("Gemini answered " + response.status + ", trying again");
+    } catch (error) {
+      if (attempt === 2) throw error;
+      console.warn("Gemini failed (" + error.message + "), trying again");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+}
+
 async function askGemini(request, env, question) {
   if (!env.GEMINI_API_KEY) throw new Error("missing secret");
 
-  const response = await fetch(GEMINI, {
+  const response = await fetchGemini({
     method: "POST",
     headers: {
       "x-goog-api-key": env.GEMINI_API_KEY, // header, so it is not in the address
@@ -176,7 +195,6 @@ async function askGemini(request, env, question) {
       contents: [{ role: "user", parts: [{ text: question }] }],
       generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } },
     }),
-    signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) {
     // Google's reason goes to the log only, with the key removed.
