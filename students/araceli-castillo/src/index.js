@@ -106,7 +106,6 @@ async function send(env, form) {
 // Chat box: checks the message and asks Google Gemini. The key stays here in
 // the Worker; the page only ever receives the answer text. Nothing is saved.
 const MODEL = "gemini-3.8-flash";
-const GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const OFF_TOPIC = "Solo puedo responder preguntas sobre Araceli Castillo.";
 const RULES = `Eres el asistente de la página personal de Araceli Castillo. No eres ella:
 habla siempre de ella en tercera persona, nunca digas "yo" como si fueras ella.
@@ -162,44 +161,69 @@ async function instructions(request, env) {
   return `${RULES}\n\n=== PÁGINA ===\n${page}\n\n=== VISIÓN ===\n${VISION}\n=== VOZ ===\n${VOICE}`;
 }
 
-// A passing failure (403, a Google server error or no answer in time) gets one
-// more try. 429 means the quota is used up, so it is not retried.
+// Which model answers. The backup is tried only once, and only when the main
+// model is overloaded (503, or another Google server error), out of quota (429)
+// or too slow. A 403 gets one more try on the main model, not the backup.
+const MODEL_BACKUP = "gemini-3.6-flash";
 const WAIT_MS = 30000; // per try
-const RETRY_STATUS = [403, 500, 502, 503, 504];
+const BACKUP_STATUS = [429, 500, 502, 503, 504];
 
-async function fetchGemini(options) {
-  for (let attempt = 1; ; attempt++) {
+function geminiUrl(model) {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+}
+
+async function callModel(model, options) {
+  return fetch(geminiUrl(model), { ...options, signal: AbortSignal.timeout(WAIT_MS) });
+}
+
+async function fetchGemini(options, backupOptions) {
+  let response;
+  for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const response = await fetch(GEMINI, { ...options, signal: AbortSignal.timeout(WAIT_MS) });
-      if (attempt === 2 || !RETRY_STATUS.includes(response.status)) return response;
-      console.warn("Gemini answered " + response.status + ", trying again");
+      response = await callModel(MODEL, options);
     } catch (error) {
-      if (attempt === 2) throw error;
-      console.warn("Gemini failed (" + error.message + "), trying again");
+      console.warn(`${MODEL} failed (${error.message}), using ${MODEL_BACKUP}`);
+      return { response: await callModel(MODEL_BACKUP, backupOptions), model: MODEL_BACKUP };
     }
+    if (response.status !== 403) break;
+    console.warn(`${MODEL} answered 403, trying again`);
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
+  if (BACKUP_STATUS.includes(response.status)) {
+    console.warn(`${MODEL} answered ${response.status}, using ${MODEL_BACKUP}`);
+    return { response: await callModel(MODEL_BACKUP, backupOptions), model: MODEL_BACKUP };
+  }
+  return { response, model: MODEL };
 }
 
 async function askGemini(request, env, question) {
   if (!env.GEMINI_API_KEY) throw new Error("missing secret");
 
-  const response = await fetchGemini({
-    method: "POST",
-    headers: {
-      "x-goog-api-key": env.GEMINI_API_KEY, // header, so it is not in the address
-      "content-type": "application/json",
+  const body = {
+    systemInstruction: { parts: [{ text: await instructions(request, env) }] },
+    contents: [{ role: "user", parts: [{ text: question }] }],
+    generationConfig: { maxOutputTokens: 2048 },
+  };
+  const headers = {
+    "x-goog-api-key": env.GEMINI_API_KEY, // header, so it is not in the address
+    "content-type": "application/json",
+  };
+  // The backup gets no thinking setting: its docs do not confirm "thinkingLevel".
+  const { response, model } = await fetchGemini(
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        ...body,
+        generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: "low" } },
+      }),
     },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: await instructions(request, env) }] },
-      contents: [{ role: "user", parts: [{ text: question }] }],
-      generationConfig: { maxOutputTokens: 2048, thinkingConfig: { thinkingLevel: "low" } },
-    }),
-  });
+    { method: "POST", headers, body: JSON.stringify(body) }
+  );
   if (!response.ok) {
     // Google's reason goes to the log only, with the key removed.
     const why = (await response.text()).replaceAll(env.GEMINI_API_KEY, "[key]");
-    throw new Error(`Gemini answered ${response.status} ${why.replace(/\s+/g, " ").slice(0, 600)}`);
+    throw new Error(`${model} answered ${response.status} ${why.replace(/\s+/g, " ").slice(0, 600)}`);
   }
 
   const data = await response.json();
