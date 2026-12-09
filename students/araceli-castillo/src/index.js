@@ -15,6 +15,7 @@ const PAGE_FILES = {
   "index.html": "/",
   "photo.jpg": "/photo.jpg",
   "resume.pdf": "/resume.pdf",
+  "my_clip.mp4": "/my_clip.mp4",
 };
 
 // Files my page borrows from the class site.
@@ -312,6 +313,33 @@ async function chat(request, env) {
   }
 }
 
+// Safari and iPhone only play a video if the server can send it in pieces
+// ("Range" requests), so the piece the browser asks for is cut here.
+async function inPieces(request, file) {
+  const headers = new Headers(file.headers);
+  headers.set("accept-ranges", "bytes");
+
+  const asked = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
+  const wantsPiece = asked && (asked[1] || asked[2]);
+  if (request.method !== "GET" || file.status !== 200 || !wantsPiece) {
+    return new Response(file.body, { status: file.status, headers });
+  }
+
+  const data = await file.arrayBuffer();
+  const size = data.byteLength;
+  const [, from, to] = asked;
+  // "bytes=500-" runs to the end; "bytes=-500" means the last 500.
+  const start = from ? Number(from) : Math.max(0, size - Number(to));
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+  }
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  headers.set("content-length", String(end - start + 1));
+  return new Response(data.slice(start, end + 1), { status: 206, headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -344,6 +372,7 @@ export default {
         const file = await env.ASSETS.fetch(
           new Request(new URL(PAGE_FILES[name], url), { method: request.method })
         );
+        if (name === "my_clip.mp4") return inPieces(request, file);
         if (PAGE_FILES[name] !== "/" || file.status !== 200) return file;
 
         // "All students" must go to the class site, not back to my own page.
