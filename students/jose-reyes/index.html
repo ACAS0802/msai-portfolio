@@ -85,11 +85,13 @@
 
   <!-- Video de presentación: solo se reproduce al hacer clic (sin autoplay, no se descarga hasta entonces). -->
   <figure class="intro-video">
-    <video controls preload="none" playsinline poster="my_clip-poster.jpg" aria-label="My introduction, in Spanish with subtitles">
+    <video controls preload="none" playsinline crossorigin="anonymous" poster="my_clip-poster.jpg" aria-label="My introduction, spoken in Spanish, with English and Spanish subtitles">
       <source src="my_clip.mp4" type="video/mp4">
+      <track kind="subtitles" src="my_clip.en.vtt" srclang="en" label="English" default>
+      <track kind="subtitles" src="my_clip.es.vtt" srclang="es" label="Español">
       Your browser cannot play this video. <a href="my_clip.mp4">Download it</a>.
     </video>
-    <figcaption>Watch: my 27-second introduction (in Spanish, with subtitles).</figcaption>
+    <figcaption>Watch: my 27-second introduction, spoken in Spanish. Subtitles in English (on) or Spanish: use the CC button to choose.</figcaption>
   </figure>
 
   <div class="cols">
