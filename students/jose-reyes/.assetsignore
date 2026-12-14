@@ -10,6 +10,8 @@ src/
 # Carpetas privadas
 finances/
 knowledge/
+# Mi carpeta de edición de video (herramientas, modelos y videos originales): nunca va a internet.
+MI VIDEO JRC/
 
 # Notas y textos
 *.md

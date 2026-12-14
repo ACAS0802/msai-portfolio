@@ -23,6 +23,11 @@
   /* ...y cualquier formulario de contacto o cuadro de chat se esconde. */
   .class-site .contact-form, .class-site .chat-box { display: none !important; }
 
+  /* Video de presentación, arriba de todo: no se reproduce solo, no es muy alto. */
+  .intro-video { margin: 0 0 22px; }
+  .intro-video video { display: block; width: 100%; max-width: 640px; height: auto; max-height: 360px; background: #000; border-radius: var(--r); }
+  .intro-video figcaption { margin-top: 8px; font-size: 14px; opacity: .8; }
+
   /* Formulario de contacto (solo diseño; todavía no envía nada). */
   .contact-form form { display: grid; gap: 16px; max-width: 560px; }
   .contact-form label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
@@ -77,6 +82,16 @@
 </nav>
 
 <div class="wrap" id="top">
+
+  <!-- Video de presentación: solo se reproduce al hacer clic (sin autoplay, no se descarga hasta entonces). -->
+  <figure class="intro-video">
+    <video controls preload="none" playsinline poster="my_clip-poster.jpg" aria-label="My introduction, in Spanish with subtitles">
+      <source src="my_clip.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="my_clip.mp4">Download it</a>.
+    </video>
+    <figcaption>Watch: my 27-second introduction (in Spanish, with subtitles).</figcaption>
+  </figure>
+
   <div class="cols">
 
     <!-- ================= LEFT RAIL ================= -->
